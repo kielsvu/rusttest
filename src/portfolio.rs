@@ -85,7 +85,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                                 }}
                             </div>
 
-                            <Show when=|| PROJECTS.len() > 3>
+                            <Show when=|| (PROJECTS.len() > 3)>
                                 <div class="flex justify-center">
                                     <button
                                         on:click=move |_| set_show_all.update(|v| *v = !*v)
@@ -134,7 +134,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                                 }
                             }}
 
-                            <Show when=move || !desktop.get() && total_pages > 1>
+                            <Show when=move || (!desktop.get() && total_pages > 1)>
                                 <div class="flex items-center gap-4">
                                     <button
                                         on:click=move |_| set_tech_page.update(|p| *p = p.saturating_sub(1))
