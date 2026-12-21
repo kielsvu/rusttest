@@ -10,7 +10,7 @@ fi
 command -v rustup >/dev/null 2>&1 && rustup target add wasm32-unknown-unknown
 mkdir -p "$HOME/.cargo/bin"
 if ! command -v trunk >/dev/null 2>&1; then
-  curl -sSfL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz \
+  curl -sSfL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-musl.tar.gz \
     | tar -xz -C "$HOME/.cargo/bin"
 fi
 cargo --version; rustc --version; trunk --version
