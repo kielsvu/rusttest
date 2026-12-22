@@ -8,8 +8,11 @@ const ITEMS_PER_PAGE: usize = 10;
 
 #[component]
 pub fn PortfolioShowcase() -> impl IntoView {
-    let (tab, set_tab) = signal(0u8); // 0 = projects, 1 = tech stack
+    let (active, set_active) = signal(0u8); // highlighted tab (changes at once)
+    let (tab, set_tab) = signal(0u8); // shown content: 0 = projects, 1 = tech stack (changes after the exit)
+    let (leaving, set_leaving) = signal(false);
     let (show_all, set_show_all) = signal(false);
+    let (collapsing, set_collapsing) = signal(false);
     let (tech_page, set_tech_page) = signal(0usize);
     let (desktop, set_desktop) = signal(width() >= 1024.0);
 
@@ -22,12 +25,34 @@ pub fn PortfolioShowcase() -> impl IntoView {
     });
 
     let pick = move |t: u8| {
-        set_tab.set(t);
-        if t != 0 {
-            set_show_all.set(false);
+        if t == active.get_untracked() || leaving.get_untracked() {
+            return;
         }
-        if t != 1 {
-            set_tech_page.set(0);
+        set_active.set(t);
+        set_leaving.set(true);
+        after(250, move || {
+            let _ = set_tab.try_set(t);
+            if t != 0 {
+                let _ = set_show_all.try_set(false);
+            }
+            if t != 1 {
+                let _ = set_tech_page.try_set(0);
+            }
+            let _ = set_leaving.try_set(false);
+        });
+    };
+    let toggle_all = move |_| {
+        if show_all.get_untracked() {
+            if collapsing.get_untracked() {
+                return;
+            }
+            set_collapsing.set(true);
+            after(250, move || {
+                let _ = set_show_all.try_set(false);
+                let _ = set_collapsing.try_set(false);
+            });
+        } else {
+            set_show_all.set(true);
         }
     };
 
@@ -36,11 +61,11 @@ pub fn PortfolioShowcase() -> impl IntoView {
     let tab_class = move |t: u8| {
         format!(
             "flex-1 rounded-full py-3 text-sm transition-all duration-300 {}",
-            if tab.get() == t { "bg-white/10 text-white" } else { "text-white/50" }
+            if active.get() == t { "bg-white/10 text-white" } else { "text-white/50" }
         )
     };
     let tab_style = move |t: u8| {
-        if tab.get() == t { "box-shadow: inset 0 1px 0 rgba(255,255,255,0.1)" } else { "" }
+        if active.get() == t { "box-shadow: inset 0 1px 0 rgba(255,255,255,0.1)" } else { "" }
     };
 
     view! {
@@ -66,29 +91,52 @@ pub fn PortfolioShowcase() -> impl IntoView {
             {move || {
                 if tab.get() == 0 {
                     view! {
-                        <div class="enter space-y-8" style="--y:25px;--dur:.5s">
+                        <div
+                            class="enter space-y-8"
+                            class:leave=move || leaving.get()
+                            style="--y:25px;--dur:.5s;--ly:-20px"
+                        >
                             <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6 px-1">
+                                {PROJECTS
+                                    .iter()
+                                    .take(3)
+                                    .enumerate()
+                                    .map(|(i, p)| {
+                                        view! {
+                                            <div class="enter" style=format!("--y:40px;--dur:.42s;--d:{}s", i as f32 * 0.04)>
+                                                <PortfolioCard p=p />
+                                            </div>
+                                        }
+                                    })
+                                    .collect_view()}
                                 {move || {
-                                    let n = if show_all.get() { PROJECTS.len() } else { 3 };
-                                    PROJECTS
-                                        .iter()
-                                        .take(n)
-                                        .enumerate()
-                                        .map(|(i, p)| {
-                                            view! {
-                                                <div class="enter" style=format!("--y:40px;--dur:.42s;--d:{}s", i as f32 * 0.04)>
-                                                    <PortfolioCard p=p />
-                                                </div>
-                                            }
+                                    show_all
+                                        .get()
+                                        .then(|| {
+                                            PROJECTS
+                                                .iter()
+                                                .enumerate()
+                                                .skip(3)
+                                                .map(|(i, p)| {
+                                                    view! {
+                                                        <div
+                                                            class="enter"
+                                                            class:leave=move || collapsing.get()
+                                                            style=format!("--y:40px;--dur:.42s;--d:{}s;--ly:-20px", i as f32 * 0.04)
+                                                        >
+                                                            <PortfolioCard p=p />
+                                                        </div>
+                                                    }
+                                                })
+                                                .collect_view()
                                         })
-                                        .collect_view()
                                 }}
                             </div>
 
                             <Show when=|| (PROJECTS.len() > 3)>
                                 <div class="flex justify-center">
                                     <button
-                                        on:click=move |_| set_show_all.update(|v| *v = !*v)
+                                        on:click=toggle_all
                                         class="tap grow px-6 py-3 rounded-full border border-white/10 bg-white/[0.05] text-sm text-white/75 flex items-center gap-2"
                                         style="min-height:44px"
                                     >
@@ -113,7 +161,11 @@ pub fn PortfolioShowcase() -> impl IntoView {
                         .into_any()
                 } else {
                     view! {
-                        <div class="enter flex flex-col items-center gap-8" style="--y:25px;--dur:.5s">
+                        <div
+                            class="enter flex flex-col items-center gap-8"
+                            class:leave=move || leaving.get()
+                            style="--y:25px;--dur:.5s;--ly:-20px"
+                        >
                             {move || {
                                 let page = tech_page.get();
                                 let items: Vec<_> = if desktop.get() {
@@ -179,7 +231,7 @@ fn TechCard(name: &'static str, icon: &'static str, i: usize) -> impl IntoView {
             class="enter w-full max-w-[125px] mx-auto"
             style=format!("--y:16px;--dur:.4s;--d:{}s", i as f32 * 0.035)
         >
-            <div class="group lift tap rounded-[24px] border border-white/10 bg-white/[0.07] flex flex-col items-center justify-center gap-3 h-[110px] sm:h-[125px] w-full">
+            <div class="group lift5 tap rounded-[24px] border border-white/10 bg-white/[0.07] flex flex-col items-center justify-center gap-3 h-[110px] sm:h-[125px] w-full">
                 <div class="relative flex items-center justify-center" style="--tech-icon-bg:#080808">
                     <div class="tech-glow absolute w-[56px] h-[56px] rounded-full bg-white/15 opacity-60"></div>
                     <span

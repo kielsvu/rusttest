@@ -39,9 +39,21 @@ pub fn Navbar() -> impl IntoView {
     window_event_listener(ev::scroll, move |_| on_scroll());
     window_event_listener(ev::resize, move |_| set_mobile.set(is_mobile()));
 
+    let (leaving, set_leaving) = signal(false);
+    // play the exit animation, then unmount
+    let close = move || {
+        if leaving.get_untracked() {
+            return;
+        }
+        set_leaving.set(true);
+        after(280, move || {
+            let _ = set_open.try_set(false);
+            let _ = set_leaving.try_set(false);
+        });
+    };
     let go = move |id: &'static str| {
         scroll_to_id(id);
-        set_open.set(false);
+        close();
     };
 
     view! {
@@ -104,7 +116,13 @@ pub fn Navbar() -> impl IntoView {
 
                 <Show when=move || mobile.get()>
                     <button
-                        on:click=move |_| set_open.update(|v| *v = !*v)
+                        on:click=move |_| {
+                            if open.get_untracked() {
+                                close()
+                            } else {
+                                set_open.set(true)
+                            }
+                        }
                         aria-label=move || if open.get() { "Close menu" } else { "Open menu" }
                         aria-expanded=move || open.get().to_string()
                         style="background:none;border:none;cursor:pointer;color:white;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center"
@@ -133,7 +151,8 @@ pub fn Navbar() -> impl IntoView {
             <Show when=move || mobile.get() && open.get()>
                 <div
                     class="enter"
-                    style="--y:-8px;--s:.97;--dur:.32s;margin-top:10px;border-radius:20px;background:rgba(13,13,13,0.9);border:1px solid var(--border);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);padding:10px 8px;display:flex;flex-direction:column"
+                    class:leave=move || leaving.get()
+                    style="--y:-8px;--s:.97;--dur:.32s;--ly:-8px;--ls:.97;--ldur:.28s;margin-top:10px;border-radius:20px;background:rgba(13,13,13,0.9);border:1px solid var(--border);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);padding:10px 8px;display:flex;flex-direction:column"
                 >
                     {ITEMS
                         .into_iter()

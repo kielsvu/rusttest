@@ -370,7 +370,7 @@ fn About() -> impl IntoView {
                         >
                             <button
                                 on:click=|_| scroll_to_id("portfolio")
-                                class="grow"
+                                class="btn-up"
                                 style="display:flex;align-items:center;gap:6px;padding:10px 18px;border-radius:8px;border:1px solid white;background:transparent;color:white;font-size:13px;font-weight:600;cursor:pointer"
                             >
                                 <Icon name="arrow-up-right" size=14 />
@@ -609,7 +609,7 @@ fn ContactForm() -> impl IntoView {
                     <div class="rv" data-rv="once" data-amt="0.1" style=field(5)>
                         <button
                             type="submit"
-                            class="tap grow w-full rounded-2xl py-4 bg-white/10 border border-white/10 flex items-center justify-center gap-2"
+                            class="tap grow2 w-full rounded-2xl py-4 bg-white/10 border border-white/10 flex items-center justify-center gap-2"
                         >
                             <Icon name="send" size=16 />
                             " Send Message"
