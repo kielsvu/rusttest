@@ -1,3 +1,5 @@
+#![allow(non_upper_case_globals)]
+
 mod data;
 mod detail;
 mod fx;

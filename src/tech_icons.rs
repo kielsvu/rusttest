@@ -1,4 +1,3 @@
-// Generated from TechStackIcon.tsx: key -> inline SVG markup.
 pub fn tech_svg(name: &str) -> &'static str {
     match name.to_lowercase().as_str() {
         "react" => r##"<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><ellipse cx="12" cy="12" rx="11" ry="4.2"></ellipse><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="11" ry="4.2" transform="rotate(120 12 12)"></ellipse><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"></circle></svg>"##,

@@ -1,4 +1,3 @@
-/// One step of the typewriter: returns (index, text, deleting, delay in ms before the step after it).
 pub fn next(texts: &[&str], idx: usize, value: &str, deleting: bool) -> (usize, String, bool) {
     let target = texts[idx];
     if deleting {
@@ -15,7 +14,6 @@ pub fn next(texts: &[&str], idx: usize, value: &str, deleting: bool) -> (usize, 
     }
 }
 
-/// Delay (ms) before applying `next` to this state.
 pub fn delay(texts: &[&str], idx: usize, value: &str, deleting: bool) -> u64 {
     if deleting {
         50

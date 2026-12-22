@@ -28,7 +28,6 @@ fn paths(name: &str) -> &'static str {
     }
 }
 
-/// Lucide-style stroke icon. `class` goes on the wrapper span.
 #[component]
 pub fn Icon(
     name: &'static str,

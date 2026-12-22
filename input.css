@@ -64,10 +64,8 @@ input, textarea {
 .custom-scroll::-webkit-scrollbar-thumb   { background: rgba(255,255,255,0.12); border-radius: 999px; }
 .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
 
-/* ---- replaces framer-motion ---- */
 :root { --ease: cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* state-driven / scroll-driven reveal: add .vis (by Rust, or by fx.js for [data-rv]) */
 .rv {
   opacity: 0;
   transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 1)) rotate(var(--r, 0deg));
@@ -75,7 +73,6 @@ input, textarea {
 }
 .rv.vis { opacity: 1; transform: none; }
 
-/* on-mount entrance */
 @keyframes enter {
   from { opacity: 0; transform: translate3d(var(--x, 0), var(--y, 0), 0) scale(var(--s, 1)) rotate(var(--r, 0deg)); }
 }
@@ -98,11 +95,9 @@ input, textarea {
   .group:hover .tech-glow { display: block; }
 }
 
-/* lanyard */
 .lanyard { display: block; overflow: hidden; }
 .lanyard-canvas { display: block; width: 100% !important; height: 100% !important; }
 
-/* after hover rules so :active wins while pressing */
 .tap { transition: transform 0.14s ease; }
 .tap:active { transform: scale(0.97); }
 
@@ -110,7 +105,6 @@ input, textarea {
 
 @keyframes scalex { from { transform: scaleX(0); opacity: 0; } }
 
-/* exit animations (play, then Rust swaps the content) */
 @keyframes leave { to { opacity: 0; transform: translate3d(var(--lx, 0), var(--ly, 0), 0) scale(var(--ls, 1)); } }
 .leave { animation: leave var(--ldur, 0.25s) ease both; }
 

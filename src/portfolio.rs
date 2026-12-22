@@ -1,20 +1,20 @@
-use crate::data::{Project, PROJECTS, TECHS};
+use crate::data::{Project, project_list, tech_list};
 use crate::icons::Icon;
 use crate::tech_icons::tech_svg;
 use crate::util::*;
 use leptos::{ev, prelude::*};
 
-const ITEMS_PER_PAGE: usize = 10;
+const items_per_page: usize = 10;
 
 #[component]
 pub fn PortfolioShowcase() -> impl IntoView {
-    let (active, set_active) = signal(0u8); // highlighted tab (changes at once)
-    let (tab, set_tab) = signal(0u8); // shown content: 0 = projects, 1 = tech stack (changes after the exit)
+    let (active, set_active) = signal(0u8);
+    let (tab, set_tab) = signal(0u8);
     let (leaving, set_leaving) = signal(false);
     let (show_all, set_show_all) = signal(false);
     let (collapsing, set_collapsing) = signal(false);
-    let (tech_page, set_tech_page) = signal(0usize); // target page (counter, buttons)
-    let (shown_page, set_shown_page) = signal(0usize); // page on screen, swapped after the exit
+    let (tech_page, set_tech_page) = signal(0usize);
+    let (shown_page, set_shown_page) = signal(0usize);
     let (page_leaving, set_page_leaving) = signal(false);
     Effect::new(move |_| {
         let target = tech_page.get();
@@ -71,7 +71,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
         }
     };
 
-    let total_pages = TECHS.len().div_ceil(ITEMS_PER_PAGE);
+    let total_pages = tech_list.len().div_ceil(items_per_page);
 
     let tab_class = move |t: u8| {
         format!(
@@ -113,7 +113,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                             style="--y:25px;--dur:.5s;--ly:-20px"
                         >
                             <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6 px-1">
-                                {PROJECTS
+                                {project_list
                                     .iter()
                                     .take(3)
                                     .enumerate()
@@ -129,7 +129,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                                     show_all
                                         .get()
                                         .then(|| {
-                                            PROJECTS
+                                            project_list
                                                 .iter()
                                                 .enumerate()
                                                 .skip(3)
@@ -149,7 +149,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                                 }}
                             </div>
 
-                            <Show when=|| (PROJECTS.len() > 3)>
+                            <Show when=|| (project_list.len() > 3)>
                                 <div class="flex justify-center">
                                     <button
                                         on:click=toggle_all
@@ -185,9 +185,9 @@ pub fn PortfolioShowcase() -> impl IntoView {
                             {move || {
                                 let page = shown_page.get();
                                 let items: Vec<_> = if desktop.get() {
-                                    TECHS.iter().collect()
+                                    tech_list.iter().collect()
                                 } else {
-                                    TECHS.iter().skip(page * ITEMS_PER_PAGE).take(ITEMS_PER_PAGE).collect()
+                                    tech_list.iter().skip(page * items_per_page).take(items_per_page).collect()
                                 };
                                 view! {
                                     <div

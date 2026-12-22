@@ -1,4 +1,4 @@
-use crate::data::{EMPTY, PROJECTS};
+use crate::data::{empty_project, project_list};
 use crate::icons::Icon;
 use crate::util::*;
 use leptos::prelude::*;
@@ -8,10 +8,10 @@ fn split(s: &str) -> Vec<String> {
     s.split(',').map(str::trim).filter(|t| !t.is_empty()).map(String::from).collect()
 }
 
-const CARD: &str = "bg-gradient-to-br from-[#111] to-[#171717] border border-white/10 rounded-2xl p-3 flex items-center gap-3";
-const LINK_ON: &str = "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#111] to-[#181818] border border-white/10 hover:bg-white/5 hover:border-white/20 transition-all duration-300 text-sm";
-const LINK_OFF: &str = "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-white/40 text-sm";
-const ROUND: &str = "rounded-full bg-black/60 flex items-center justify-center hover:bg-black/80 transition-all duration-300";
+const info_card: &str = "bg-gradient-to-br from-[#111] to-[#171717] border border-white/10 rounded-2xl p-3 flex items-center gap-3";
+const link_on: &str = "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-br from-[#111] to-[#181818] border border-white/10 hover:bg-white/5 hover:border-white/20 transition-all duration-300 text-sm";
+const link_off: &str = "flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#101010] border border-white/10 text-white/40 text-sm";
+const round_btn: &str = "rounded-full bg-black/60 flex items-center justify-center hover:bg-black/80 transition-all duration-300";
 
 #[component]
 pub fn Detail() -> impl IntoView {
@@ -19,7 +19,7 @@ pub fn Detail() -> impl IntoView {
     let navigate = use_navigate();
     let project = move || {
         let id = params.read().get("id").unwrap_or_default();
-        PROJECTS.iter().find(|p| p.id == id).copied().unwrap_or(EMPTY)
+        project_list.iter().find(|p| p.id == id).copied().unwrap_or(empty_project)
     };
     let tech = move || split(project().technologies);
     let features = move || split(project().key_features);
@@ -120,7 +120,7 @@ pub fn Detail() -> impl IntoView {
                     </p>
 
                     <div class="enter grid grid-cols-2 gap-3 mb-7 max-w-[420px]" style="--x:-60px;--d:.2s;--dur:.85s">
-                        <div class=format!("lift3 {CARD}")>
+                        <div class=format!("lift3 {info_card}")>
                             <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
                                 <Icon name="code-2" size=16 />
                             </div>
@@ -129,7 +129,7 @@ pub fn Detail() -> impl IntoView {
                                 <p class="text-[10px] text-white/40">"Technologies Used"</p>
                             </div>
                         </div>
-                        <div class=format!("lift3 {CARD}")>
+                        <div class=format!("lift3 {info_card}")>
                             <div class="w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center">
                                 <Icon name="layers" size=16 />
                             </div>
@@ -144,7 +144,7 @@ pub fn Detail() -> impl IntoView {
                         {move || match project().live_url {
                             Some(url) => {
                                 view! {
-                                    <a href=url target="_blank" rel="noopener noreferrer" class=LINK_ON>
+                                    <a href=url target="_blank" rel="noopener noreferrer" class=link_on>
                                         <Icon name="external-link" size=14 />
                                         "Live Demo"
                                     </a>
@@ -153,7 +153,7 @@ pub fn Detail() -> impl IntoView {
                             }
                             None => {
                                 view! {
-                                    <div class=LINK_OFF>
+                                    <div class=link_off>
                                         <Icon name="external-link" size=14 />
                                         "No Link"
                                     </div>
@@ -164,7 +164,7 @@ pub fn Detail() -> impl IntoView {
                         {move || match project().github_url {
                             Some(url) => {
                                 view! {
-                                    <a href=url target="_blank" rel="noopener noreferrer" class=LINK_ON>
+                                    <a href=url target="_blank" rel="noopener noreferrer" class=link_on>
                                         <Icon name="git-branch" size=14 />
                                         "Github"
                                     </a>
@@ -173,7 +173,7 @@ pub fn Detail() -> impl IntoView {
                             }
                             None => {
                                 view! {
-                                    <div class=LINK_OFF>
+                                    <div class=link_off>
                                         <Icon name="git-branch" size=14 />
                                         "No Link"
                                     </div>
@@ -230,7 +230,7 @@ pub fn Detail() -> impl IntoView {
                                 <Show when=move || (current.get() > 0)>
                                     <button
                                         on:click=move |_| prev()
-                                        class=format!("absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 {ROUND}")
+                                        class=format!("absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 {round_btn}")
                                     >
                                         <Icon name="chevron-left" size=16 />
                                     </button>
@@ -238,7 +238,7 @@ pub fn Detail() -> impl IntoView {
                                 <Show when=move || (current.get() + 1 < gallery().len())>
                                     <button
                                         on:click=move |_| next()
-                                        class=format!("absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 {ROUND}")
+                                        class=format!("absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 {round_btn}")
                                     >
                                         <Icon name="chevron-right" size=16 />
                                     </button>

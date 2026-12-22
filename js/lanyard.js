@@ -1,43 +1,43 @@
 import * as THREE from 'three';
-const CARD_SIZES = {
+const cardSizes = {
     portrait: [1.6, 2.25],
     landscape: [2.25, 1.6]
 };
-const ANCHORS = { left: 0.27, center: 0.5, right: 0.73 };
-const THICKNESS = 0.018;
-const BEVEL = 0.007;
-const JOINTS = 4;
-const NODE_WEIGHT = 1 / 0.05;
-const MAX_STEP = 1 / 960;
-const ITERATIONS = 2;
-const SAMPLES = 72;
-const FOV = 24;
-const STRAP_WIDTH = 0.36;
-const RING_RADIUS = 0.095;
-const RING_TUBE = 0.0135;
-const EYELET_RADIUS = 0.036;
-const CLAMP_BODY = 0.15;
-const FACE_WIDTH = 1024;
-const FINISHES = {
+const anchors = { left: 0.27, center: 0.5, right: 0.73 };
+const thickness = 0.018;
+const bevel = 0.007;
+const joints = 4;
+const nodeWeight = 1 / 0.05;
+const maxStep = 1 / 960;
+const iterations = 2;
+const samples = 72;
+const fov = 24;
+const strapWidth = 0.36;
+const ringRadius = 0.095;
+const ringTube = 0.0135;
+const eyeletRadius = 0.036;
+const clampBody = 0.15;
+const faceWidth = 1024;
+const finishes = {
     glossy: { roughness: 0.42, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, foil: 0, anisotropy: 0 },
     matte: { roughness: 0.85, metalness: 0, clearcoat: 0, clearcoatRoughness: 0.6, foil: 0, anisotropy: 0 },
     holographic: { roughness: 0.3, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, foil: 1, anisotropy: 0 },
     metallic: { roughness: 0.36, metalness: 0.75, clearcoat: 0.5, clearcoatRoughness: 0.18, foil: 0, anisotropy: 0.7 }
 };
-const BAND_COLUMNS = [0, 0.07, 0.93, 1];
-const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
-const FLIP_SPIN = 9;
-const FOIL_VERTEX_HEAD = `
+const bandColumns = [0, 0.07, 0.93, 1];
+const bandBend = [-0.95, -0.28, 0.28, 0.95];
+const flipSpin = 9;
+const foilVertexHead = `
 varying vec2 vFoilUv;
 varying vec3 vFoilX;
 varying vec3 vFoilY;
 `;
-const FOIL_VERTEX_BODY = `
+const foilVertexBody = `
 vFoilUv = uv;
 vFoilX = normalize((modelViewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
 vFoilY = normalize((modelViewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 `;
-const FOIL_FRAGMENT_HEAD = `
+const foilFragmentHead = `
 uniform float foilStrength;
 uniform float foilAspect;
 uniform vec3 foilKey;
@@ -98,7 +98,7 @@ vec3 foilShard(vec2 p) {
   return vec3(foilHash(id + 3.17), foilHash(id + 11.73), edge - best);
 }
 `;
-const FOIL_FRAGMENT_BODY = `
+const foilFragmentBody = `
 if (foilStrength > 0.0) {
   vec3 foilView = normalize(vViewPosition);
   vec3 foilNormal = normalize(normal);
@@ -128,7 +128,7 @@ if (foilStrength > 0.0) {
   outgoingLight = outgoingLight * (1.0 - foil * (0.3 + 0.32 * tint)) + (rainbow * 0.62 * (0.4 + 0.6 * facing) + sparkle * 1.6) * foil;
 }
 `;
-const METALS = {
+const metals = {
     silver: { color: '#d9dce2', roughness: 0.16 },
     gold: { color: '#e4b965', roughness: 0.2 },
     graphite: { color: '#4d4f55', roughness: 0.28 }
@@ -199,28 +199,28 @@ const loadImage = (cache, url) => {
     return promise;
 };
 const cardLayout = (orientation, cornerRadius) => {
-    const [width, height] = CARD_SIZES[orientation] || CARD_SIZES.portrait;
+    const [width, height] = cardSizes[orientation] || cardSizes.portrait;
     const radius = mix(0.03, Math.min(width, height) * 0.2, clamp(cornerRadius, 0, 1));
     const slot = { width: 0.34, height: 0.07, y: height / 2 - 0.13 };
     const ringY = height / 2 - 0.055;
-    return { width, height, radius, slot, ringY, hangY: ringY + RING_RADIUS };
+    return { width, height, radius, slot, ringY, hangY: ringY + ringRadius };
 };
 const buildCardGeometry = (layout) => {
     const { width, height, radius, slot } = layout;
     const outline = new THREE.Shape();
-    traceRoundedRect(outline, -width / 2 + BEVEL, -height / 2 + BEVEL, width - BEVEL * 2, height - BEVEL * 2, Math.max(radius - BEVEL, 0.005));
+    traceRoundedRect(outline, -width / 2 + bevel, -height / 2 + bevel, width - bevel * 2, height - bevel * 2, Math.max(radius - bevel, 0.005));
     const hole = new THREE.Path();
-    traceRoundedRect(hole, -slot.width / 2 - BEVEL, slot.y - slot.height / 2 - BEVEL, slot.width + BEVEL * 2, slot.height + BEVEL * 2, slot.height / 2 + BEVEL);
+    traceRoundedRect(hole, -slot.width / 2 - bevel, slot.y - slot.height / 2 - bevel, slot.width + bevel * 2, slot.height + bevel * 2, slot.height / 2 + bevel);
     outline.holes.push(hole);
     const body = new THREE.ExtrudeGeometry(outline, {
-        depth: THICKNESS,
+        depth: thickness,
         bevelEnabled: true,
-        bevelThickness: BEVEL,
-        bevelSize: BEVEL,
+        bevelThickness: bevel,
+        bevelSize: bevel,
         bevelSegments: 5,
         curveSegments: 24
     });
-    body.translate(0, 0, -THICKNESS / 2);
+    body.translate(0, 0, -thickness / 2);
     const face = new THREE.ShapeGeometry(outline, 24);
     const position = face.getAttribute('position');
     const uv = face.getAttribute('uv');
@@ -233,7 +233,7 @@ const buildCardGeometry = (layout) => {
 const buildClampGeometry = (width) => {
     const shape = new THREE.Shape();
     const w = width * 1.16;
-    traceRoundedRect(shape, -w / 2 + 0.014, -CLAMP_BODY / 2 + 0.014, w - 0.028, CLAMP_BODY - 0.028, 0.024);
+    traceRoundedRect(shape, -w / 2 + 0.014, -clampBody / 2 + 0.014, w - 0.028, clampBody - 0.028, 0.024);
     const geometry = new THREE.ExtrudeGeometry(shape, {
         depth: 0.02,
         bevelEnabled: true,
@@ -246,7 +246,7 @@ const buildClampGeometry = (width) => {
     return geometry;
 };
 const buildBandGeometry = (count) => {
-    const columns = BAND_COLUMNS.length;
+    const columns = bandColumns.length;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * columns * 3), 3));
     geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(count * columns * 3), 3));
@@ -425,13 +425,13 @@ const paintStrap = (canvas, image, color) => {
     return along / across;
 };
 const createSimulation = () => {
-    const vectors = () => Array.from({ length: JOINTS + 1 }, () => new THREE.Vector3());
+    const vectors = () => Array.from({ length: joints + 1 }, () => new THREE.Vector3());
     return {
         nodes: vectors(),
         previous: vectors(),
         velocities: vectors(),
-        lengths: new Float64Array(JOINTS),
-        impulses: new Float64Array(JOINTS),
+        lengths: new Float64Array(joints),
+        impulses: new Float64Array(joints),
         rest: 1,
         anchor: new THREE.Vector3(),
         body: {
@@ -489,8 +489,8 @@ const pushBody = (body, r, impulse) => {
 const solveSegment = (sim, i, h, physics) => {
     const { nodes, body } = sim;
     const a = nodes[i];
-    const wa = i === 0 ? 0 : NODE_WEIGHT;
-    const last = i === JOINTS - 1;
+    const wa = i === 0 ? 0 : nodeWeight;
+    const last = i === joints - 1;
     const r = scratch.g;
     let b = nodes[i + 1];
     if (last) {
@@ -503,7 +503,7 @@ const solveSegment = (sim, i, h, physics) => {
     if (stretch <= 0 || length < 1e-9)
         return;
     const normal = delta.divideScalar(length);
-    const wb = last ? bodyWeight(body, r, normal) : NODE_WEIGHT;
+    const wb = last ? bodyWeight(body, r, normal) : nodeWeight;
     const rate = (length - sim.lengths[i]) / h;
     const tension = physics.hold * Math.tanh((physics.stiffness * stretch) / physics.hold) +
         physics.spring * stretch +
@@ -533,7 +533,7 @@ const solvePin = (body, grab, target) => {
 const placeHanging = (sim, layout, intro) => {
     const { nodes, previous, velocities, body, anchor } = sim;
     nodes[0].copy(anchor);
-    for (let i = 1; i <= JOINTS; i++) {
+    for (let i = 1; i <= joints; i++) {
         nodes[i].copy(nodes[i - 1]);
         if (intro)
             nodes[i].x += sim.rest;
@@ -545,12 +545,12 @@ const placeHanging = (sim, layout, intro) => {
         body.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);
     body.hang.set(0, layout.hangY, 0);
     const offset = scratch.a.copy(body.hang).applyQuaternion(body.quaternion);
-    body.position.copy(nodes[JOINTS]).sub(offset);
+    body.position.copy(nodes[joints]).sub(offset);
     body.previous.copy(body.position);
     body.previousQuaternion.copy(body.quaternion);
     body.velocity.set(0, 0, 0);
     body.angular.set(0, 0, 0);
-    for (let i = 0; i <= JOINTS; i++) {
+    for (let i = 0; i <= joints; i++) {
         previous[i].copy(nodes[i]);
         velocities[i].set(0, 0, 0);
     }
@@ -561,16 +561,16 @@ const placeHanging = (sim, layout, intro) => {
     sim.calm = 0;
 };
 const configureSimulation = (sim, layout, length) => {
-    sim.rest = length / JOINTS;
+    sim.rest = length / joints;
     const { width, height } = layout;
     const body = sim.body;
-    const t = THICKNESS + BEVEL * 2;
+    const t = thickness + bevel * 2;
     body.mass = 1;
     body.inverseInertia.set(12 / (height * height + t * t), 12 / (width * width + t * t), 12 / (width * width + height * height));
     body.hang.set(0, layout.hangY, 0);
 };
 const stepSimulation = (sim, dt, physics, time) => {
-    const steps = Math.max(1, Math.ceil(dt / MAX_STEP - 1e-6));
+    const steps = Math.max(1, Math.ceil(dt / maxStep - 1e-6));
     const h = dt / steps;
     const { nodes, previous, velocities, body } = sim;
     const windX = physics.breeze * (Math.sin(time * 0.53) * 0.7 + Math.sin(time * 1.31 + 1.7) * 0.3) * 3;
@@ -581,7 +581,7 @@ const stepSimulation = (sim, dt, physics, time) => {
     const linearDrag = Math.exp(-physics.linearDrag * h);
     const angularDrag = Math.exp(-physics.angularDrag * h);
     for (let s = 0; s < steps; s++) {
-        for (let i = 1; i < JOINTS; i++) {
+        for (let i = 1; i < joints; i++) {
             const v = velocities[i];
             v.y -= physics.gravity * h;
             v.x += windX * h;
@@ -625,13 +625,13 @@ const stepSimulation = (sim, dt, physics, time) => {
         sim.impulses.fill(0);
         if (grab)
             pin.lerpVectors(grab.from, grab.target, (s + 1) / steps);
-        for (let iteration = 0; iteration < ITERATIONS; iteration++) {
-            for (let i = 0; i < JOINTS; i++)
+        for (let iteration = 0; iteration < iterations; iteration++) {
+            for (let i = 0; i < joints; i++)
                 solveSegment(sim, i, h, physics);
             if (grab)
                 solvePin(body, grab, pin);
         }
-        for (let i = 1; i < JOINTS; i++) {
+        for (let i = 1; i < joints; i++) {
             const v = velocities[i].subVectors(nodes[i], previous[i]).divideScalar(h).multiplyScalar(nodeDrag);
             v.multiplyScalar(1 / (1 + physics.nodeAir * v.length() * h));
         }
@@ -651,14 +651,14 @@ const stepSimulation = (sim, dt, physics, time) => {
             body.velocity.setLength(60);
         if (body.angular.lengthSq() > 1600)
             body.angular.setLength(40);
-        nodes[JOINTS].copy(body.hang).applyQuaternion(body.quaternion).add(body.position);
-        for (let i = 0; i < JOINTS; i++)
+        nodes[joints].copy(body.hang).applyQuaternion(body.quaternion).add(body.position);
+        for (let i = 0; i < joints; i++)
             sim.lengths[i] = nodes[i].distanceTo(nodes[i + 1]);
     }
     if (grab)
         grab.from.copy(grab.target);
     let energy = body.velocity.lengthSq() + body.angular.lengthSq() * 0.3;
-    for (let i = 1; i < JOINTS; i++)
+    for (let i = 1; i < joints; i++)
         energy += velocities[i].lengthSq() * 0.05;
     sim.calm = energy < 2e-4 ? sim.calm + dt : 0;
 };
@@ -684,7 +684,7 @@ export const mountLanyard = (container, p) => {
     const scene = new THREE.Scene();
     const environment = buildEnvironment(renderer);
     scene.environment = environment.texture;
-    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 200);
+    const camera = new THREE.PerspectiveCamera(fov, 1, 0.1, 200);
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
     keyLight.position.set(-2.5, 4, 6);
     const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
@@ -712,11 +712,11 @@ export const mountLanyard = (container, p) => {
     const injectFoil = (shader) => {
         Object.assign(shader.uniforms, foilUniforms);
         shader.vertexShader = shader.vertexShader
-            .replace('#include <common>', `#include <common>\n${FOIL_VERTEX_HEAD}`)
-            .replace('#include <project_vertex>', `#include <project_vertex>\n${FOIL_VERTEX_BODY}`);
+            .replace('#include <common>', `#include <common>\n${foilVertexHead}`)
+            .replace('#include <project_vertex>', `#include <project_vertex>\n${foilVertexBody}`);
         shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', `#include <common>\n${FOIL_FRAGMENT_HEAD}`)
-            .replace('#include <opaque_fragment>', `${FOIL_FRAGMENT_BODY}\n#include <opaque_fragment>`);
+            .replace('#include <common>', `#include <common>\n${foilFragmentHead}`)
+            .replace('#include <opaque_fragment>', `${foilFragmentBody}\n#include <opaque_fragment>`);
     };
     const frontMaterial = new THREE.MeshPhysicalMaterial({
         map: frontTexture,
@@ -746,18 +746,18 @@ export const mountLanyard = (container, p) => {
     const bodyMesh = new THREE.Mesh(undefined, edgeMaterial);
     const frontMesh = new THREE.Mesh(undefined, frontMaterial);
     const backMesh = new THREE.Mesh(undefined, backMaterial);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, RING_TUBE, 18, 72), metalMaterial);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(ringRadius, ringTube, 18, 72), metalMaterial);
     ring.rotation.y = Math.PI / 2 - 0.7;
     cardGroup.add(bodyMesh, frontMesh, backMesh, ring);
     scene.add(cardGroup);
-    const bandGeometry = buildBandGeometry(SAMPLES);
+    const bandGeometry = buildBandGeometry(samples);
     const band = new THREE.Mesh(bandGeometry, bandMaterial);
     band.frustumCulled = false;
     scene.add(band);
     const clampGroup = new THREE.Group();
-    const clampMesh = new THREE.Mesh(buildClampGeometry(STRAP_WIDTH), metalMaterial);
-    clampMesh.position.y = EYELET_RADIUS + CLAMP_BODY / 2 - 0.004;
-    const eyelet = new THREE.Mesh(new THREE.TorusGeometry(EYELET_RADIUS, 0.0105, 14, 40), metalMaterial);
+    const clampMesh = new THREE.Mesh(buildClampGeometry(strapWidth), metalMaterial);
+    clampMesh.position.y = eyeletRadius + clampBody / 2 - 0.004;
+    const eyelet = new THREE.Mesh(new THREE.TorusGeometry(eyeletRadius, 0.0105, 14, 40), metalMaterial);
     clampGroup.add(clampMesh, eyelet);
     scene.add(clampGroup);
     const sim = createSimulation();
@@ -768,7 +768,7 @@ export const mountLanyard = (container, p) => {
     const view = { width: 1, height: 1 };
     let layout = cardLayout('portrait', 0.3);
     let applied = {};
-    let strapScale = STRAP_WIDTH;
+    let strapScale = strapWidth;
     let tileRatio = 2;
     let raf = 0;
     let last = performance.now();
@@ -783,8 +783,8 @@ export const mountLanyard = (container, p) => {
     const paintFaces = () => {
         const s = settingsRef.current;
         const color = parseColor(s.cardColor, [1, 1, 1]);
-        const width = FACE_WIDTH;
-        const height = Math.round((FACE_WIDTH * layout.height) / layout.width);
+        const width = faceWidth;
+        const height = Math.round((faceWidth * layout.height) / layout.width);
         if (frontCanvas.width !== width || frontCanvas.height !== height) {
             frontCanvas.width = width;
             frontCanvas.height = height;
@@ -816,14 +816,14 @@ export const mountLanyard = (container, p) => {
             viewHeight = minimumWidth / aspect;
         const viewWidth = viewHeight * aspect;
         camera.aspect = aspect;
-        camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
+        camera.position.set(0, 0, viewHeight / 2 / Math.tan((fov * Math.PI) / 360));
         camera.lookAt(0, 0, 0);
         camera.updateProjectionMatrix();
         camera.updateMatrixWorld();
         foilUniforms.foilKey.value.set(-2.5, 4, 6).normalize().transformDirection(camera.matrixWorldInverse);
         foilUniforms.foilFill.value.set(3, -1, 4).normalize().transformDirection(camera.matrixWorldInverse);
         foilUniforms.foilTop.value.set(0.5, 4.5, 8).normalize().transformDirection(camera.matrixWorldInverse);
-        const anchorX = ((ANCHORS[s.anchor] ?? 0.5) - 0.5) * viewWidth;
+        const anchorX = ((anchors[s.anchor] ?? 0.5) - 0.5) * viewWidth;
         const anchorY = viewHeight / 2 + 0.2;
         const cardTop = viewHeight / 2 - viewHeight * mix(0.12, 0.42, clamp(s.strapLength, 0, 1));
         const hangTop = cardTop + (layout.hangY - layout.height / 2);
@@ -844,9 +844,9 @@ export const mountLanyard = (container, p) => {
             bodyMesh.geometry = geometry.body;
             frontMesh.geometry = geometry.face;
             backMesh.geometry = geometry.face.clone();
-            frontMesh.position.z = THICKNESS / 2 + BEVEL + 0.0006;
+            frontMesh.position.z = thickness / 2 + bevel + 0.0006;
             backMesh.rotation.y = Math.PI;
-            backMesh.position.z = -(THICKNESS / 2 + BEVEL + 0.0006);
+            backMesh.position.z = -(thickness / 2 + bevel + 0.0006);
             ring.position.set(0, layout.ringY, 0);
             applied.framingKey = '';
         }
@@ -883,7 +883,7 @@ export const mountLanyard = (container, p) => {
             paintFaces();
         if (s.strapColor !== applied.strapColor)
             repaintStrap();
-        const finish = FINISHES[s.finish] || FINISHES.glossy;
+        const finish = finishes[s.finish] || finishes.glossy;
         const card = parseColor(s.cardColor, [1, 1, 1]);
         [frontMaterial, backMaterial].forEach(material => {
             material.roughness = finish.roughness;
@@ -899,10 +899,10 @@ export const mountLanyard = (container, p) => {
         edgeMaterial.metalness = finish.metalness;
         edgeMaterial.clearcoat = 1;
         edgeMaterial.clearcoatRoughness = 0.08;
-        const metalLook = METALS[s.metal] || METALS.silver;
+        const metalLook = metals[s.metal] || metals.silver;
         metalMaterial.color.set(metalLook.color);
         metalMaterial.roughness = metalLook.roughness;
-        strapScale = STRAP_WIDTH * clamp(s.strapWidth, 0.4, 2);
+        strapScale = strapWidth * clamp(s.strapWidth, 0.4, 2);
         if (strapScale !== applied.strapScale) {
             clampMesh.geometry.dispose();
             clampMesh.geometry = buildClampGeometry(strapScale);
@@ -911,9 +911,9 @@ export const mountLanyard = (container, p) => {
         applied = { layoutKey, framingKey, imageKey, faceKey, strapColor: s.strapColor, strapScale };
         start();
     };
-    const points = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
-    const sides = Array.from({ length: SAMPLES }, () => new THREE.Vector3());
-    const bends = BAND_BEND.map((angle) => [Math.cos(angle), Math.sin(angle)]);
+    const points = Array.from({ length: samples }, () => new THREE.Vector3());
+    const sides = Array.from({ length: samples }, () => new THREE.Vector3());
+    const bends = bandBend.map((angle) => [Math.cos(angle), Math.sin(angle)]);
     const work = {
         tangent: new THREE.Vector3(),
         toCamera: new THREE.Vector3(),
@@ -924,9 +924,9 @@ export const mountLanyard = (container, p) => {
         end: new THREE.Vector3()
     };
     const updateBand = () => {
-        const hang = sim.nodes[JOINTS];
-        const reach = EYELET_RADIUS + CLAMP_BODY + 0.05;
-        let guide = JOINTS - 1;
+        const hang = sim.nodes[joints];
+        const reach = eyeletRadius + clampBody + 0.05;
+        let guide = joints - 1;
         while (guide > 0 && sim.nodes[guide].distanceTo(hang) < reach * 1.1)
             guide--;
         const axis = work.up.subVectors(sim.nodes[guide], hang);
@@ -934,26 +934,26 @@ export const mountLanyard = (container, p) => {
             axis.set(0, 1, 0).applyQuaternion(sim.body.quaternion);
         axis.normalize();
         mouth.copy(hang).addScaledVector(axis, reach);
-        tuck.copy(hang).addScaledVector(axis, EYELET_RADIUS + CLAMP_BODY * 0.35);
+        tuck.copy(hang).addScaledVector(axis, eyeletRadius + clampBody * 0.35);
         controls.length = 0;
         for (let i = 0; i <= guide; i++)
             controls.push(sim.nodes[i]);
         controls.push(mouth, tuck);
         curve.updateArcLengths();
-        for (let i = 0; i < SAMPLES; i++)
-            curve.getPointAt(i / (SAMPLES - 1), points[i]);
+        for (let i = 0; i < samples; i++)
+            curve.getPointAt(i / (samples - 1), points[i]);
         const length = curve.getLength();
         const held = 1 - mouth.distanceTo(tuck) / Math.max(length, 0.001);
         const position = bandGeometry.getAttribute('position');
         const normal = bandGeometry.getAttribute('normal');
         const uv = bandGeometry.getAttribute('uv');
-        const columns = BAND_COLUMNS.length;
-        const restLength = sim.rest * JOINTS;
+        const columns = bandColumns.length;
+        const restLength = sim.rest * joints;
         const repeats = restLength / (strapScale * tileRatio);
         const width = strapScale / Math.pow(Math.max(1, length / Math.max(restLength, 0.001)), 0.35);
         const { tangent, toCamera, across, facing } = work;
-        for (let i = 0; i < SAMPLES; i++) {
-            tangent.subVectors(points[Math.min(SAMPLES - 1, i + 1)], points[Math.max(0, i - 1)]);
+        for (let i = 0; i < samples; i++) {
+            tangent.subVectors(points[Math.min(samples - 1, i + 1)], points[Math.max(0, i - 1)]);
             if (tangent.lengthSq() < 1e-12)
                 tangent.set(0, -1, 0);
             tangent.normalize();
@@ -964,19 +964,19 @@ export const mountLanyard = (container, p) => {
             side.normalize();
             if (i > 0 && side.dot(sides[i - 1]) < 0)
                 side.negate();
-            const angle = -sim.twist * Math.pow(Math.min(1, i / (SAMPLES - 1) / held), 1.3);
+            const angle = -sim.twist * Math.pow(Math.min(1, i / (samples - 1) / held), 1.3);
             facing.crossVectors(tangent, side);
             across.copy(side).multiplyScalar(Math.cos(angle)).addScaledVector(facing, Math.sin(angle));
             facing.crossVectors(tangent, across);
             const p = points[i];
-            const v = (1 - i / (SAMPLES - 1)) * repeats;
+            const v = (1 - i / (samples - 1)) * repeats;
             for (let c = 0; c < columns; c++) {
                 const k = i * columns + c;
-                const offset = (BAND_COLUMNS[c] - 0.5) * width;
+                const offset = (bandColumns[c] - 0.5) * width;
                 const [bendCos, bendSin] = bends[c];
                 position.setXYZ(k, p.x + across.x * offset, p.y + across.y * offset, p.z + across.z * offset);
                 normal.setXYZ(k, facing.x * bendCos + across.x * bendSin, facing.y * bendCos + across.y * bendSin, facing.z * bendCos + across.z * bendSin);
-                uv.setXY(k, BAND_COLUMNS[c], v);
+                uv.setXY(k, bandColumns[c], v);
             }
         }
         work.end.copy(across);
@@ -1004,9 +1004,9 @@ export const mountLanyard = (container, p) => {
         return {
             gravity,
             hold: weight * mix(2.2, 5.5, springy),
-            stiffness: weight * 10 * JOINTS,
-            spring: weight * mix(0.1, 0.4, springy) * JOINTS,
-            bandDamping: weight * mix(0.3, 0.08, springy) * JOINTS,
+            stiffness: weight * 10 * joints,
+            spring: weight * mix(0.1, 0.4, springy) * joints,
+            bandDamping: weight * mix(0.3, 0.08, springy) * joints,
             linearDrag: 0.25 * Math.pow(16, settle),
             angularDrag: 0.5 * Math.pow(12, settle),
             air: 0.15,
@@ -1072,7 +1072,7 @@ export const mountLanyard = (container, p) => {
             direction = scratch.b.subVectors(point, body.position).cross(away).dot(up) < 0 ? -1 : 1;
         }
         sim.turn = sim.turn === 0 ? Math.PI * direction : 0;
-        body.angular.addScaledVector(up, FLIP_SPIN * direction);
+        body.angular.addScaledVector(up, flipSpin * direction);
     };
     const onPointerDown = (event) => {
         if (!settingsRef.current.interactive || event.button > 0)

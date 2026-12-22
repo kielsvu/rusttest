@@ -45,7 +45,6 @@ pub fn is_mobile() -> bool {
     width() < 768.0
 }
 
-/// True when this page load is a browser refresh.
 pub fn is_reload() -> bool {
     let Some(perf) = win().performance() else { return false };
     let entry = perf.get_entries_by_type("navigation").get(0);
@@ -56,7 +55,6 @@ pub fn is_reload() -> bool {
         == Some("reload")
 }
 
-/// Refresh on a section hash (e.g. /#about) resets the intro and goes back to /.
 pub fn refresh_redirect() {
     if is_reload() && pathname() == "/" && !hash().is_empty() {
         for k in ["introPlayed", "heroPlayed", "navbarPlayed"] {
@@ -70,7 +68,6 @@ pub fn after(ms: u64, f: impl FnOnce() + 'static) {
     set_timeout(f, Duration::from_millis(ms));
 }
 
-/// Eased 520ms scroll to the element with this id (same curve as the original navbar).
 pub fn scroll_to_id(id: &str) {
     let Some(el) = win().document().and_then(|d| d.get_element_by_id(id)) else { return };
     let start = scroll_y();

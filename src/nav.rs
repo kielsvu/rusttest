@@ -2,7 +2,7 @@ use crate::icons::Icon;
 use crate::util::*;
 use leptos::{ev, prelude::*};
 
-const ITEMS: [(&str, &str); 4] = [
+const nav_items: [(&str, &str); 4] = [
     ("Home", "home"),
     ("About", "about"),
     ("Portfolio", "portfolio"),
@@ -26,7 +26,7 @@ pub fn Navbar() -> impl IntoView {
 
     let on_scroll = move || {
         set_scrolled.set(scroll_y() > 20.0);
-        for (_, id) in ITEMS {
+        for (_, id) in nav_items {
             let Some(el) = win().document().and_then(|d| d.get_element_by_id(id)) else { continue };
             let r = el.get_bounding_client_rect();
             if r.top() <= 140.0 && r.bottom() >= 140.0 {
@@ -40,7 +40,6 @@ pub fn Navbar() -> impl IntoView {
     window_event_listener(ev::resize, move |_| set_mobile.set(is_mobile()));
 
     let (leaving, set_leaving) = signal(false);
-    // play the exit animation, then unmount
     let close = move || {
         if leaving.get_untracked() {
             return;
@@ -81,7 +80,7 @@ pub fn Navbar() -> impl IntoView {
 
                 <Show when=move || !mobile.get()>
                     <div style="display:flex;gap:40px">
-                        {ITEMS
+                        {nav_items
                             .into_iter()
                             .map(|(label, id)| {
                                 view! {
@@ -154,7 +153,7 @@ pub fn Navbar() -> impl IntoView {
                     class:leave=move || leaving.get()
                     style="--y:-8px;--s:.97;--dur:.32s;--ly:-8px;--ls:.97;--ldur:.28s;margin-top:10px;border-radius:20px;background:rgba(13,13,13,0.9);border:1px solid var(--border);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08);padding:10px 8px;display:flex;flex-direction:column"
                 >
-                    {ITEMS
+                    {nav_items
                         .into_iter()
                         .enumerate()
                         .map(|(i, (label, id))| {

@@ -1,4 +1,4 @@
-use crate::data::{PROJECTS, TECHS};
+use crate::data::{project_list, tech_list};
 use crate::icons::Icon;
 use crate::nav::Navbar;
 use crate::portfolio::PortfolioShowcase;
@@ -15,7 +15,6 @@ use wasm_bindgen::JsValue;
 pub fn Home() -> impl IntoView {
     let to_portfolio = hash() == "#portfolio";
 
-    // A refresh on "/" replays the intro from the top.
     if !to_portfolio && is_reload() && pathname() == "/" {
         ss_del("introPlayed");
         ss_del("heroPlayed");
@@ -84,8 +83,6 @@ pub fn Home() -> impl IntoView {
     }
 }
 
-// ---------------------------------------------------------------- Welcome
-
 #[component]
 fn Welcome() -> impl IntoView {
     let title = "font-size:clamp(18px,3vw,30px);font-weight:800;letter-spacing:-0.05em";
@@ -138,11 +135,9 @@ fn Welcome() -> impl IntoView {
     }
 }
 
-// ---------------------------------------------------------------- Hero
-
-static TYPING: &[&str] = &["Junior Developer", "UI/UX Developer", "Database Developer"];
-const SKILLS: [&str; 5] = ["Rust", "WebAssembly", "Tailwind CSS", "JavaScript", "Three.js"];
-const MONO: &str = "font-family:'DM Mono',monospace";
+static typing_texts: &[&str] = &["Junior Developer", "UI/UX Developer", "Database Developer"];
+const skills: [&str; 5] = ["Rust", "WebAssembly", "Tailwind CSS", "JavaScript", "Three.js"];
+const mono: &str = "font-family:'DM Mono',monospace";
 
 #[component]
 fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
@@ -156,7 +151,7 @@ fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
     }
 
     let h1 = "font-size:clamp(32px,6vw,62px);font-weight:800;line-height:1.05;letter-spacing:-0.03em";
-    let hint = format!("{MONO};font-size:13px;color:var(--text-muted)");
+    let hint = format!("{mono};font-size:13px;color:var(--text-muted)");
 
     view! {
         <section
@@ -172,7 +167,7 @@ fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
 
             <div class="md:max-w-[600px]" style="width:100%;position:relative;z-index:5">
                 <div class="rv" class:vis=move || start.get() style="--y:30px;--dur:.9s;margin-bottom:20px">
-                    <span style=format!("{MONO};font-size:12px;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase")>
+                    <span style=format!("{mono};font-size:12px;color:var(--text-muted);letter-spacing:0.2em;text-transform:uppercase")>
                         "AVAILABLE FOR OPPORTUNITIES"
                     </span>
                 </div>
@@ -195,8 +190,8 @@ fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
                 </div>
 
                 <div class="rv" class:vis=move || start.get() style="--x:40px;--d:.35s;--dur:.8s;margin-bottom:12px">
-                    <span style=format!("{MONO};font-size:15px;color:var(--text-secondary);letter-spacing:0.1em")>
-                        <TextType texts=TYPING />
+                    <span style=format!("{mono};font-size:15px;color:var(--text-secondary);letter-spacing:0.1em")>
+                        <TextType texts=typing_texts />
                     </span>
                 </div>
 
@@ -211,7 +206,7 @@ fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
                 </div>
 
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px">
-                    {SKILLS
+                    {skills
                         .into_iter()
                         .enumerate()
                         .map(|(i, skill)| {
@@ -220,7 +215,7 @@ fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
                                     class="rv"
                                     class:vis=move || start.get()
                                     style=format!(
-                                        "--y:25px;--s:.85;--dur:.5s;--d:{}s;{MONO};font-size:11px;color:var(--text-secondary);border:1px solid var(--border);border-radius:999px;padding:5px 12px;background-color:var(--bg-card)",
+                                        "--y:25px;--s:.85;--dur:.5s;--d:{}s;{mono};font-size:11px;color:var(--text-secondary);border:1px solid var(--border);border-radius:999px;padding:5px 12px;background-color:var(--bg-card)",
                                         0.7 + i as f32 * 0.12,
                                     )
                                 >
@@ -244,7 +239,6 @@ fn Hero(show_app: ReadSignal<bool>) -> impl IntoView {
     }
 }
 
-/// Container for the three.js lanyard (mounted by fx.js; desktop only).
 #[component]
 fn Band() -> impl IntoView {
     Effect::new(move |_| fx::mount_band());
@@ -289,17 +283,15 @@ fn tick(
     });
 }
 
-// ---------------------------------------------------------------- About
-
 #[component]
 fn About() -> impl IntoView {
     let (mobile, set_mobile) = signal(is_mobile());
     window_event_listener(ev::resize, move |_| set_mobile.set(is_mobile()));
 
     let stats = [
-        ("code", PROJECTS.len(), "PROJECTS"),
-        ("code", TECHS.len(), "TECH STACK"),
-        ("globe", PROJECTS.len() + 8, "COMPLETED WORKS"),
+        ("code", project_list.len(), "project_list"),
+        ("code", tech_list.len(), "TECH STACK"),
+        ("globe", project_list.len() + 8, "COMPLETED WORKS"),
     ];
 
     view! {
@@ -323,7 +315,7 @@ fn About() -> impl IntoView {
                 >
                     <div style="max-width:600px;width:100%">
                         <div class="rv" data-rv="repeat" data-m="-80px" style="--y:35px;--dur:1s;margin-bottom:16px">
-                            <span style=format!("{MONO};font-size:12px;color:var(--text-muted);letter-spacing:0.2em")>"ABOUT ME"</span>
+                            <span style=format!("{mono};font-size:12px;color:var(--text-muted);letter-spacing:0.2em")>"ABOUT ME"</span>
                         </div>
 
                         <div class="rv" data-rv="repeat" data-m="-80px" style="--y:35px;--dur:1s;--d:.16s">
@@ -466,9 +458,7 @@ fn About() -> impl IntoView {
     }
 }
 
-// ---------------------------------------------------------------- Contact
-
-const INPUT: &str = "w-full rounded-2xl border border-white/15 bg-black/20 pl-12 pr-4 py-4 outline-none transition duration-200 focus:border-white focus:ring-1 focus:ring-white/40";
+const input_class: &str = "w-full rounded-2xl border border-white/15 bg-black/20 pl-12 pr-4 py-4 outline-none transition duration-200 focus:border-white focus:ring-1 focus:ring-white/40";
 
 #[component]
 fn Contact() -> impl IntoView {
@@ -554,7 +544,7 @@ fn ContactForm() -> impl IntoView {
                             placeholder="Your Name"
                             aria-label="Your Name"
                             required=true
-                            class=INPUT
+                            class=input_class
                         />
                     </div>
 
@@ -567,7 +557,7 @@ fn ContactForm() -> impl IntoView {
                             placeholder="Your Email"
                             aria-label="Your Email"
                             required=true
-                            class=INPUT
+                            class=input_class
                         />
                     </div>
 
@@ -579,7 +569,7 @@ fn ContactForm() -> impl IntoView {
                             placeholder="Subject"
                             aria-label="Subject"
                             required=true
-                            class=INPUT
+                            class=input_class
                         />
                     </div>
 
@@ -592,7 +582,7 @@ fn ContactForm() -> impl IntoView {
                             placeholder="Your Message"
                             aria-label="Your Message"
                             required=true
-                            class=format!("{INPUT} resize-none")
+                            class=format!("{input_class} resize-none")
                         ></textarea>
                     </div>
 

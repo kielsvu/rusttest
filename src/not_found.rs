@@ -2,7 +2,7 @@ use crate::nav::Navbar;
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-const BIG: &str = "font-family:'Syne',sans-serif;font-size:clamp(88px,18vw,160px);font-weight:800;letter-spacing:-0.05em";
+const big_text: &str = "font-family:'Syne',sans-serif;font-size:clamp(88px,18vw,160px);font-weight:800;letter-spacing:-0.05em";
 
 #[component]
 pub fn NotFound() -> impl IntoView {
@@ -17,9 +17,9 @@ pub fn NotFound() -> impl IntoView {
 
             <section style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;text-align:center;position:relative;z-index:1">
                 <div class="enter" style="--y:40px;--s:.92;--dur:.65s;--d:.1s;line-height:1;margin-bottom:10px;user-select:none">
-                    <span style=format!("{BIG};color:var(--text-primary)")>"4"</span>
-                    <span style=format!("{BIG};color:rgba(178,132,255,0.8)")>"0"</span>
-                    <span style=format!("{BIG};color:var(--text-primary)")>"4"</span>
+                    <span style=format!("{big_text};color:var(--text-primary)")>"4"</span>
+                    <span style=format!("{big_text};color:rgba(178,132,255,0.8)")>"0"</span>
+                    <span style=format!("{big_text};color:var(--text-primary)")>"4"</span>
                 </div>
 
                 <div style="width:100px;height:1px;background:rgba(255,255,255,0.1);transform-origin:center;margin-bottom:28px;animation:scalex .65s var(--ease) .24s both"></div>

@@ -107,7 +107,6 @@ function isHoneypot(path: string) {
   return honeypotPaths.some(p => normalized === p || normalized.startsWith(p + '/'))
 }
 
-// Same protocol as NextResponse.next(): tells Vercel to continue to the static site.
 const next = () => new Response(null, { headers: { 'x-middleware-next': '1' } })
 
 export default function middleware(req: Request) {

@@ -1,7 +1,4 @@
-// Visual effects kept in JS (canvas + WebGL); the Rust app calls these.
 
-// Scroll-reveal: elements with data-rv="once|repeat" get class "vis" while visible.
-// Optional data-m (rootMargin) and data-amt (threshold).
 export function initReveal() {
   const seen = new WeakSet();
   const observers = {};
@@ -35,8 +32,7 @@ export function initReveal() {
   scan(document.body);
 }
 
-// ---- Black hole (port of BlackHole.jsx, props fixed to what page.tsx passes) ----
-const BH = {
+const blackHole = {
   particleCount: 900,
   colors: ['#B284FF', '#D6BEFF', '#FFFFFF'],
   tilt: 18,
@@ -64,13 +60,13 @@ export function mountBlackHole() {
   const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
   if (!ctx) return;
 
-  const { particleCount, colors, tilt, tiltSideway, orbitSpeed, perspective, voidRadius } = BH;
-  const particleSize = 0.5 + (3 - 1) * (4 / 49); // particleSize=3
-  const pullSpeed = BH.pullSpeed / 2;
-  const trailAlpha = Math.max(0.02, 1 - (46 / 50) * 0.98); // trail=46
+  const { particleCount, colors, tilt, tiltSideway, orbitSpeed, perspective, voidRadius } = blackHole;
+  const particleSize = 0.5 + (3 - 1) * (4 / 49);
+  const pullSpeed = blackHole.pullSpeed / 2;
+  const trailAlpha = Math.max(0.02, 1 - (46 / 50) * 0.98);
   const outerRadFor = (w, h) => {
     const base = w < 768 ? Math.sqrt(w * w + h * h) * 0.52 : w / 2;
-    return voidRadius + (BH.outerRadius / 100) * (base - voidRadius);
+    return voidRadius + (blackHole.outerRadius / 100) * (base - voidRadius);
   };
 
   let w = 0;
@@ -187,8 +183,7 @@ export function mountBlackHole() {
   };
 }
 
-// ---- Lanyard band (port of band/App.js): desktop only, three.js loaded on demand ----
-const BAND = {
+const bandConfig = {
   frontImage: '/assets/PP.png',
   backImage: '/assets/PP2.png',
   imageFit: 'cover',
@@ -234,8 +229,7 @@ export function mountBand() {
       loading = true;
       try {
         const { mountLanyard } = await import('/lanyard.js');
-        // may have unmounted or gone mobile while three.js was loading
-        if (!dead && window.innerWidth >= 768 && !dispose) dispose = mountLanyard(container, BAND) || null;
+        if (!dead && window.innerWidth >= 768 && !dispose) dispose = mountLanyard(container, bandConfig) || null;
       } finally {
         loading = false;
       }
