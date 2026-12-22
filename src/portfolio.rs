@@ -13,7 +13,21 @@ pub fn PortfolioShowcase() -> impl IntoView {
     let (leaving, set_leaving) = signal(false);
     let (show_all, set_show_all) = signal(false);
     let (collapsing, set_collapsing) = signal(false);
-    let (tech_page, set_tech_page) = signal(0usize);
+    let (tech_page, set_tech_page) = signal(0usize); // target page (counter, buttons)
+    let (shown_page, set_shown_page) = signal(0usize); // page on screen, swapped after the exit
+    let (page_leaving, set_page_leaving) = signal(false);
+    Effect::new(move |_| {
+        let target = tech_page.get();
+        if target != shown_page.get_untracked() && !page_leaving.get_untracked() {
+            set_page_leaving.set(true);
+            after(250, move || {
+                if let Some(p) = tech_page.try_get_untracked() {
+                    let _ = set_shown_page.try_set(p);
+                }
+                let _ = set_page_leaving.try_set(false);
+            });
+        }
+    });
     let (desktop, set_desktop) = signal(width() >= 1024.0);
 
     window_event_listener(ev::resize, move |_| {
@@ -37,6 +51,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
             }
             if t != 1 {
                 let _ = set_tech_page.try_set(0);
+                let _ = set_shown_page.try_set(0);
             }
             let _ = set_leaving.try_set(false);
         });
@@ -167,14 +182,18 @@ pub fn PortfolioShowcase() -> impl IntoView {
                             style="--y:25px;--dur:.5s;--ly:-20px"
                         >
                             {move || {
-                                let page = tech_page.get();
+                                let page = shown_page.get();
                                 let items: Vec<_> = if desktop.get() {
                                     TECHS.iter().collect()
                                 } else {
                                     TECHS.iter().skip(page * ITEMS_PER_PAGE).take(ITEMS_PER_PAGE).collect()
                                 };
                                 view! {
-                                    <div class="enter w-full" style="--y:16px;--dur:.5s">
+                                    <div
+                                        class="enter w-full"
+                                        class:leave=move || page_leaving.get()
+                                        style="--y:16px;--dur:.5s;--ly:-16px"
+                                    >
                                         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5 max-w-5xl w-full mx-auto">
                                             {items
                                                 .into_iter()
