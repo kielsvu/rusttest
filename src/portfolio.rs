@@ -85,14 +85,14 @@ pub fn PortfolioShowcase() -> impl IntoView {
 
     view! {
         <section id="portfolio" class="w-full max-w-[1450px] mx-auto px-8 md:px-12 lg:px-20 pt-24 pb-24 text-white">
-            <div class="rv text-center mb-8" data-rv="once" style="--y:45px;--dur:.7s">
+            <div class="rv text-center mb-8" data-rv="repeat" style="--y:45px;--dur:.7s">
                 <h1 class="text-3xl md:text-5xl font-bold mb-3">"Portfolio Showcase"</h1>
                 <p class="text-white/55 max-w-xl mx-auto text-sm md:text-base">
                     "Explore my journey through projects and technical expertise."
                 </p>
             </div>
 
-            <div class="flex justify-center mb-10">
+            <div class="rv flex justify-center mb-10" data-rv="repeat" style="--y:30px;--dur:.7s;--d:.1s">
                 <div class="w-full max-w-3xl rounded-full border border-white/10 bg-white/[0.08] backdrop-blur-sm p-2 flex gap-2">
                     <button on:click=move |_| pick(0) class=move || tab_class(0) style=move || tab_style(0)>
                         "Projects"
@@ -103,6 +103,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                 </div>
             </div>
 
+            <div class="rv" data-rv="repeat" style="--y:40px;--dur:.8s;--d:.15s">
             {move || {
                 if tab.get() == 0 {
                     view! {
@@ -239,6 +240,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                         .into_any()
                 }
             }}
+            </div>
         </section>
     }
 }
