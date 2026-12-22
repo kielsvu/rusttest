@@ -141,7 +141,7 @@ fn Welcome() -> impl IntoView {
 // ---------------------------------------------------------------- Hero
 
 static TYPING: &[&str] = &["Junior Developer", "UI/UX Developer", "Database Developer"];
-const SKILLS: [&str; 3] = ["TypeScript", "PL/SQL", "Tailwind"];
+const SKILLS: [&str; 3] = ["Rust", "WebAssembly", "Tailwind CSS", "JavaScript", "Three.js"];
 const MONO: &str = "font-family:'DM Mono',monospace";
 
 #[component]
