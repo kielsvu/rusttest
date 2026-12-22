@@ -402,7 +402,7 @@ fn About() -> impl IntoView {
                             <div
                                 on:contextmenu=|e| e.prevent_default()
                                 on:dragstart=|e| e.prevent_default()
-                                style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;width:100%;height:100%"
+                                style="user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-x pan-y;width:100%;height:100%"
                             >
                                 <img
                                     src="/assets/profile.png"
