@@ -533,20 +533,20 @@ fn ContactForm() -> impl IntoView {
     view! {
         <div
             class="rv rounded-[28px] border border-white/10 bg-white/[0.04] backdrop-blur-sm p-5 md:p-8 flex flex-col"
-            data-rv="once"
+            data-rv="repeat"
             data-amt="0.15"
             style="--y:24px;--dur:.55s"
         >
             <form on:submit=submit novalidate=true>
                 <div class="flex flex-col gap-4">
-                    <div class="rv" data-rv="once" data-amt="0.1" style=field(0)>
+                    <div class="rv" data-rv="repeat" data-amt="0.1" style=field(0)>
                         <h2 class="text-2xl md:text-3xl font-bold mb-3">"Contact Me"</h2>
                         <p class="text-sm text-white/50 mb-3">
                             "I'm always open to discussing new projects, collaboration opportunities and ideas. Feel free to get in touch."
                         </p>
                     </div>
 
-                    <div class="rv relative" data-rv="once" data-amt="0.1" style=field(1)>
+                    <div class="rv relative" data-rv="repeat" data-amt="0.1" style=field(1)>
                         <Icon name="user" size=16 class="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
                         <input
                             prop:value=move || name.get()
@@ -558,7 +558,7 @@ fn ContactForm() -> impl IntoView {
                         />
                     </div>
 
-                    <div class="rv relative" data-rv="once" data-amt="0.1" style=field(2)>
+                    <div class="rv relative" data-rv="repeat" data-amt="0.1" style=field(2)>
                         <Icon name="mail" size=16 class="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
                         <input
                             type="email"
@@ -571,7 +571,7 @@ fn ContactForm() -> impl IntoView {
                         />
                     </div>
 
-                    <div class="rv relative" data-rv="once" data-amt="0.1" style=field(3)>
+                    <div class="rv relative" data-rv="repeat" data-amt="0.1" style=field(3)>
                         <Icon name="file-text" size=16 class="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" />
                         <input
                             prop:value=move || subject.get()
@@ -583,7 +583,7 @@ fn ContactForm() -> impl IntoView {
                         />
                     </div>
 
-                    <div class="rv relative" data-rv="once" data-amt="0.1" style=field(4)>
+                    <div class="rv relative" data-rv="repeat" data-amt="0.1" style=field(4)>
                         <Icon name="message-square" size=16 class="absolute left-4 top-5 text-white/40" />
                         <textarea
                             rows="5"
@@ -606,7 +606,7 @@ fn ContactForm() -> impl IntoView {
                         </p>
                     </Show>
 
-                    <div class="rv" data-rv="once" data-amt="0.1" style=field(5)>
+                    <div class="rv" data-rv="repeat" data-amt="0.1" style=field(5)>
                         <button
                             type="submit"
                             class="tap grow2 w-full rounded-2xl py-4 bg-white/10 border border-white/10 flex items-center justify-center gap-2"
