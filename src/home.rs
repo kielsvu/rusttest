@@ -289,7 +289,7 @@ fn About() -> impl IntoView {
     window_event_listener(ev::resize, move |_| set_mobile.set(is_mobile()));
 
     let stats = [
-        ("code", project_list.len(), "project_list"),
+        ("code", project_list.len(), "PROJECTS"),
         ("code", tech_list.len(), "TECH STACK"),
         ("globe", project_list.len() + 8, "COMPLETED WORKS"),
     ];
