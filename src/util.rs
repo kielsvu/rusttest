@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use wasm_bindgen::JsCast;
 use std::time::Duration;
 
 pub fn win() -> web_sys::Window {
@@ -85,4 +86,17 @@ fn step(start: f64, dist: f64, t0: f64) {
     if p < 1.0 {
         request_animation_frame(move || step(start, dist, t0));
     }
+}
+
+fn by_id(id: &str) -> Option<web_sys::HtmlElement> {
+    win().document()?.get_element_by_id(id)?.dyn_into().ok()
+}
+
+pub fn grid_collapsed() -> Option<f64> {
+    let third = by_id("project_2")?;
+    Some((third.offset_top() + third.offset_height() + 8) as f64)
+}
+
+pub fn grid_full() -> Option<f64> {
+    Some(by_id("project_grid")?.scroll_height() as f64)
 }
