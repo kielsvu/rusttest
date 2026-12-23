@@ -50,6 +50,7 @@ pub fn Navbar() -> impl IntoView {
             let _ = set_leaving.try_set(false);
         });
     };
+    let is_x = Memo::new(move |_| open.get() && !leaving.get());
     let go = move |id: &'static str| {
         scroll_to_id(id);
         close();
@@ -126,23 +127,30 @@ pub fn Navbar() -> impl IntoView {
                         aria-expanded=move || open.get().to_string()
                         style="background:none;border:none;cursor:pointer;color:white;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center"
                     >
-                        {move || {
-                            if open.get() {
-                                view! {
-                                    <span class="enter" style="--r:-45deg;--dur:.22s;display:inline-flex">
-                                        <Icon name="x" size=18 />
-                                    </span>
+                        <span style="position:relative;display:block;width:18px;height:18px">
+                            <span
+                                style=move || {
+                                    format!(
+                                        "position:absolute;inset:0;transition:opacity .22s ease,transform .22s ease;opacity:{};transform:rotate({}deg)",
+                                        if is_x.get() { 0 } else { 1 },
+                                        if is_x.get() { 90 } else { 0 },
+                                    )
                                 }
-                                    .into_any()
-                            } else {
-                                view! {
-                                    <span class="enter" style="--r:45deg;--dur:.22s;display:inline-flex">
-                                        <Icon name="menu" size=18 />
-                                    </span>
+                            >
+                                <Icon name="menu" size=18 />
+                            </span>
+                            <span
+                                style=move || {
+                                    format!(
+                                        "position:absolute;inset:0;transition:opacity .22s ease,transform .22s ease;opacity:{};transform:rotate({}deg)",
+                                        if is_x.get() { 1 } else { 0 },
+                                        if is_x.get() { 0 } else { -90 },
+                                    )
                                 }
-                                    .into_any()
-                            }
-                        }}
+                            >
+                                <Icon name="x" size=18 />
+                            </span>
+                        </span>
                     </button>
                 </Show>
             </div>
