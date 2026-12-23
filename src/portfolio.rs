@@ -12,7 +12,8 @@ pub fn PortfolioShowcase() -> impl IntoView {
     let (tab, set_tab) = signal(0u8);
     let (leaving, set_leaving) = signal(false);
     let (show_all, set_show_all) = signal(false);
-    let (collapsing, set_collapsing) = signal(false);
+    let (grid_h, set_grid_h) = signal(String::new());
+    let (grid_anim, set_grid_anim) = signal(false);
     let (tech_page, set_tech_page) = signal(0usize);
     let (shown_page, set_shown_page) = signal(0usize);
     let (page_leaving, set_page_leaving) = signal(false);
@@ -56,20 +57,42 @@ pub fn PortfolioShowcase() -> impl IntoView {
             let _ = set_leaving.try_set(false);
         });
     };
-    let toggle_all = move |_| {
-        if show_all.get_untracked() {
-            if collapsing.get_untracked() {
-                return;
+    let toggle_all = move |_| set_show_all.update(|v| *v = !*v);
+
+    Effect::new(move |prev: Option<bool>| {
+        let open = show_all.get();
+        let _ = tab.get();
+        let animate = prev.is_some_and(|was| was != open);
+        request_animation_frame(move || {
+            if open {
+                if let Some(h) = grid_full() {
+                    let _ = set_grid_anim.try_set(animate);
+                    let _ = set_grid_h.try_set(format!("{h}px"));
+                    after(700, move || {
+                        if show_all.try_get_untracked() == Some(true) {
+                            let _ = set_grid_anim.try_set(false);
+                            let _ = set_grid_h.try_set("none".to_string());
+                        }
+                    });
+                }
+            } else if let Some(collapsed) = grid_collapsed() {
+                if animate {
+                    if let Some(h) = grid_full() {
+                        let _ = set_grid_anim.try_set(false);
+                        let _ = set_grid_h.try_set(format!("{h}px"));
+                    }
+                    after(30, move || {
+                        let _ = set_grid_anim.try_set(true);
+                        let _ = set_grid_h.try_set(format!("{collapsed}px"));
+                    });
+                } else {
+                    let _ = set_grid_anim.try_set(false);
+                    let _ = set_grid_h.try_set(format!("{collapsed}px"));
+                }
             }
-            set_collapsing.set(true);
-            after(250, move || {
-                let _ = set_show_all.try_set(false);
-                let _ = set_collapsing.try_set(false);
-            });
-        } else {
-            set_show_all.set(true);
-        }
-    };
+        });
+        open
+    });
 
     let total_pages = tech_list.len().div_ceil(items_per_page);
 
@@ -112,41 +135,54 @@ pub fn PortfolioShowcase() -> impl IntoView {
                             class:leave=move || leaving.get()
                             style="--y:25px;--dur:.5s;--ly:-20px"
                         >
-                            <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6 px-1">
+                            <div
+                                id="project_grid"
+                                class="relative grid md:grid-cols-2 xl:grid-cols-3 gap-6 py-2 px-3 -my-2 -mx-2"
+                                style=move || {
+                                    format!(
+                                        "overflow:hidden;max-height:{};{}",
+                                        if grid_h.get().is_empty() { "none".to_string() } else { grid_h.get() },
+                                        if grid_anim.get() { "transition:max-height .65s cubic-bezier(.22,1,.36,1)" } else { "" },
+                                    )
+                                }
+                            >
                                 {project_list
                                     .iter()
-                                    .take(3)
                                     .enumerate()
                                     .map(|(i, p)| {
-                                        view! {
-                                            <div class="enter" style=format!("--y:40px;--dur:.42s;--d:{}s", i as f32 * 0.04)>
-                                                <PortfolioCard p=p />
-                                            </div>
+                                        if i < 3 {
+                                            view! {
+                                                <div
+                                                    id=format!("project_{i}")
+                                                    class="enter"
+                                                    style=format!("--y:40px;--dur:.42s;--d:{}s", i as f32 * 0.04)
+                                                >
+                                                    <PortfolioCard p=p />
+                                                </div>
+                                            }
+                                                .into_any()
+                                        } else {
+                                            view! {
+                                                <div
+                                                    id=format!("project_{i}")
+                                                    style=move || {
+                                                        let open = show_all.get();
+                                                        let delay = if open { 0.1 + (i - 3) as f32 * 0.08 } else { 0.0 };
+                                                        format!(
+                                                            "opacity:{};transform:translateY({}px);visibility:{};transition:opacity .5s ease {delay}s,transform .5s ease {delay}s,visibility .5s linear",
+                                                            if open { 1 } else { 0 },
+                                                            if open { 0 } else { 30 },
+                                                            if open { "visible" } else { "hidden" },
+                                                        )
+                                                    }
+                                                >
+                                                    <PortfolioCard p=p />
+                                                </div>
+                                            }
+                                                .into_any()
                                         }
                                     })
                                     .collect_view()}
-                                {move || {
-                                    show_all
-                                        .get()
-                                        .then(|| {
-                                            project_list
-                                                .iter()
-                                                .enumerate()
-                                                .skip(3)
-                                                .map(|(i, p)| {
-                                                    view! {
-                                                        <div
-                                                            class="enter"
-                                                            class:leave=move || collapsing.get()
-                                                            style=format!("--y:40px;--dur:.42s;--d:{}s;--ly:-20px", i as f32 * 0.04)
-                                                        >
-                                                            <PortfolioCard p=p />
-                                                        </div>
-                                                    }
-                                                })
-                                                .collect_view()
-                                        })
-                                }}
                             </div>
 
                             <Show when=|| (project_list.len() > 3)>
@@ -191,7 +227,7 @@ pub fn PortfolioShowcase() -> impl IntoView {
                                 };
                                 view! {
                                     <div
-                                        class="enter w-full"
+                                        class="enter w-full min-h-[630px] sm:min-h-[560px] md:min-h-[415px] lg:min-h-0"
                                         class:leave=move || page_leaving.get()
                                         style="--y:16px;--dur:.5s;--ly:-16px"
                                     >
