@@ -19,3 +19,6 @@ Commit `Cargo.lock` after your first local build so Vercel builds are reproducib
 - `js/fx.js` black-hole canvas, scroll-reveal observer, lanyard loader
 - `js/lanyard.js` the Three.js lanyard (three loaded from jsDelivr via the import map in `index.html`)
 - `input.css` Tailwind + the small CSS that replaces framer-motion
+
+
+test
